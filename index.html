@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>YaoLao — Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#08090b; --surface:#141416; --surface2:#1c1c1f;
+    --paper:#f6f1e7; --paper-dim:#f6f1e7cc; --paper-mute:#f6f1e799;
+    --amber:#ffb238; --amber-soft:#ffb23833;
+    --jade:#2fbf9f;
+    --muted:#8a8d93;
+    --brick:#c9524b; --brick-soft:#c9524b33;
+    --line:#ffffff1a;
+  }
+  *{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}
+  button, a, .thumb, .chip, .rail-btn, .nav-btn, .toggle, .menu-item, input{ outline:none; -webkit-tap-highlight-color:transparent; }
+  button:focus, a:focus, input:focus{ outline:none; }
+  html,body{height:100%; background:var(--bg);}
+  body{ font-family:'Inter',sans-serif; color:var(--paper); -webkit-tap-highlight-color:transparent; overflow:hidden; transition:background .25s ease, color .25s ease;}
+  .app{ position:relative; height:100vh; width:100vw; max-width:480px; margin:0 auto; background:var(--bg); overflow:hidden;}
+  .screen{ position:absolute; inset:0; display:none; flex-direction:column; }
+  .screen.active{ display:flex; }
+  h1,h2,h3{ font-family:'Sora',sans-serif; }
+  button{ font-family:inherit; }
+  .hidden{ display:none !important; }
+
+  /* ---------- Shared: wordmark ---------- */
+  .wordmark{ font-family:'Sora',sans-serif; font-weight:800; font-size:22px; display:flex; align-items:center; gap:8px;}
+  .lantern-dot{ width:9px; height:9px; border-radius:50%; background:var(--amber); box-shadow:0 0 10px 2px var(--amber-soft);}
+
+  /* ---------- Landing ---------- */
+  #screen-landing{ align-items:center; justify-content:center; gap:36px; padding:32px; text-align:center; background:radial-gradient(120% 80% at 50% 20%, #1c1c1f 0%, #08090b 65%);}
+  #screen-landing .tagline{ color:var(--muted); font-size:13px; margin-top:8px;}
+  .landing-actions{ width:100%; max-width:300px; display:flex; flex-direction:column; gap:12px;}
+  .btn{ border:none; border-radius:14px; padding:14px; font-size:14.5px; font-weight:600; cursor:pointer; transition:transform .12s ease, opacity .12s ease;}
+  .btn:active{ transform:scale(0.97); }
+  .btn-primary{ background:var(--amber); color:#141416; }
+  .btn-outline{ background:transparent; border:1px solid var(--line); color:var(--paper); }
+  .btn-ghost-small{ background:var(--surface); color:var(--paper-dim); font-size:12.5px; padding:9px 16px; border-radius:999px; align-self:center; border:1px solid var(--line); }
+  .divider-row{ display:flex; align-items:center; gap:10px; color:var(--muted); font-size:11.5px; width:100%; max-width:300px;}
+  .divider-row::before,.divider-row::after{ content:''; flex:1; height:1px; background:var(--line);}
+  .switch-line{ font-size:12.5px; color:var(--muted); }
+  .switch-line a{ color:var(--amber); text-decoration:none; font-weight:600; cursor:pointer;}
+
+  /* ---------- Forms (Login/Register) ---------- */
+  .form-screen{ padding:24px; gap:22px; }
+  .form-screen .back{ background:none; border:none; color:var(--paper); font-size:20px; cursor:pointer; align-self:flex-start;}
+  .form-screen h2{ font-size:22px; font-weight:700; margin-top:6px;}
+  .form-screen .sub{ color:var(--muted); font-size:12.5px; margin-top:4px; margin-bottom:6px;}
+  .field{ display:flex; flex-direction:column; gap:6px; }
+  .field label{ font-size:11.5px; color:var(--paper-mute); font-weight:600; text-transform:uppercase; letter-spacing:.4px;}
+  .input-wrap{ position:relative; }
+  .input-wrap input{
+    width:100%; background:var(--surface); border:1px solid var(--line); border-radius:12px;
+    padding:13px 14px; color:var(--paper); font-size:14px; outline:none;
+  }
+  .input-wrap input:focus{ border-color:var(--amber); }
+  .eye-toggle{ position:absolute; right:12px; top:50%; transform:translateY(-50%); background:none; border:none; color:var(--muted); cursor:pointer; font-size:12px;}
+  .forgot-link{ align-self:flex-end; font-size:11.5px; color:var(--jade); cursor:pointer; text-decoration:none;}
+  .checkbox-row{ display:flex; align-items:flex-start; gap:8px; font-size:11.5px; color:var(--muted); }
+  .checkbox-row input{ margin-top:2px; }
+  .form-fields{ display:flex; flex-direction:column; gap:16px; flex:1; overflow-y:auto; }
+  .username-hint{ font-size:11.5px; color:var(--muted); background:var(--surface); border-radius:10px; padding:10px 12px; border:1px solid var(--line);}
+  .username-hint b{ color:var(--jade); font-family:'JetBrains Mono',monospace; }
+
+  /* ---------- Bottom Nav ---------- */
+  .bottomnav{
+    position:absolute; left:0; right:0; bottom:0; z-index:50; max-width:480px; margin:0 auto;
+    display:flex; align-items:center; justify-content:space-between; padding:10px 30px 14px;
+    background:linear-gradient(0deg, var(--bg) 60%, transparent 100%);
+  }
+  .nav-btn{ background:none; border:none; color:var(--muted); display:flex; flex-direction:column; align-items:center; gap:3px; cursor:pointer; font-size:9.5px; font-weight:600;}
+  .nav-btn svg{ width:24px; height:24px; }
+  .nav-btn.active{ color:var(--amber); }
+  .nav-btn.active svg{ stroke:var(--amber); }
+
+  /* ---------- Home feed (shared by home + search-results) ---------- */
+  .feed-wrap{ position:relative; flex:1; overflow:hidden; }
+  .topbar{
+    position:absolute; top:0; left:0; right:0; z-index:30;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 18px 10px; background:linear-gradient(180deg, #000000b3 0%, transparent 100%);
+  }
+  .topbar .icon-btn{ pointer-events:auto; width:32px; height:32px; border-radius:50%; background:#ffffff1f; border:1px solid var(--line); color:var(--paper); display:flex; align-items:center; justify-content:center; cursor:pointer;}
+  .feed{ height:100%; width:100%; overflow-y:scroll; scroll-snap-type:y mandatory; overscroll-behavior-y:contain; scrollbar-width:none;}
+  .feed::-webkit-scrollbar{ display:none; }
+  .slide{ height:100%; width:100%; scroll-snap-align:start; scroll-snap-stop:always; position:relative; display:flex; align-items:center; justify-content:center; background:#000; }
+  .video-placeholder{
+    position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px;
+    background: var(--ph-bg, linear-gradient(160deg,#1c1c1f,#08090b));
+  }
+  .video-placeholder .play-ring{ width:56px; height:56px; border-radius:50%; border:1.5px solid #ffffff33; display:flex; align-items:center; justify-content:center;}
+  .video-placeholder .play-ring svg{ width:20px; height:20px; }
+  .video-placeholder .ph-text{ font-size:11px; color:var(--paper-mute); text-align:center; max-width:220px; line-height:1.5; }
+  .slide.not-interested .video-placeholder{ filter:blur(10px) brightness(.4); }
+  .not-interested-overlay{ position:absolute; inset:0; display:none; flex-direction:column; align-items:center; justify-content:center; gap:10px; z-index:20; background:#00000066;}
+  .slide.not-interested .not-interested-overlay{ display:flex; }
+  .not-interested-overlay p{ font-family:'Sora',sans-serif; font-weight:600; font-size:14px; color:var(--paper-dim); text-align:center; padding:0 30px;}
+  .undo-btn{ font-size:13px; font-weight:600; background:var(--paper); color:#111; border:none; border-radius:999px; padding:8px 18px; cursor:pointer;}
+  .scrim{ position:absolute; left:0; right:0; bottom:0; height:45%; z-index:5; background:linear-gradient(0deg, #000000cc 0%, transparent 100%); pointer-events:none;}
+  .error-card{ position:absolute; inset:0; z-index:25; display:none; flex-direction:column; align-items:center; justify-content:center; gap:12px; background:#000000cc; text-align:center; padding:0 30px;}
+  .slide.video-error .error-card{ display:flex; }
+  .error-card h4{ font-size:15px; }
+  .error-card .report-btn{ font-size:12.5px; font-weight:600; background:var(--brick); color:var(--paper); border:none; border-radius:999px; padding:9px 18px; cursor:pointer;}
+
+  .meta{ position:absolute; left:16px; right:88px; bottom:80px; z-index:15;}
+  .channel-row{ display:flex; align-items:center; gap:8px; margin-bottom:8px;}
+  .avatar{ width:30px; height:30px; border-radius:50%; flex-shrink:0; background:linear-gradient(135deg, var(--jade), var(--amber)); display:flex; align-items:center; justify-content:center; font-family:'Sora',sans-serif; font-weight:700; font-size:12px; color:#08090b;}
+  .channel-name{ font-family:'Sora',sans-serif; font-weight:700; font-size:14.5px;}
+  .caption{ font-size:13.5px; line-height:1.45; color:var(--paper-dim); margin-bottom:6px;}
+  .views{ font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--muted); letter-spacing:.3px;}
+
+  .rail{ position:absolute; right:12px; bottom:84px; z-index:15; display:flex; flex-direction:column; align-items:center; gap:18px;}
+  .rail-btn{ display:flex; flex-direction:column; align-items:center; gap:4px; background:none; border:none; cursor:pointer; color:var(--paper);}
+  .rail-icon{ width:44px; height:44px; border-radius:50%; background:#ffffff14; display:flex; align-items:center; justify-content:center; border:1px solid var(--line); transition:transform .18s ease, background .18s ease, box-shadow .25s ease;}
+  .rail-icon svg{ width:21px; height:21px; }
+  .rail-label{ font-size:10px; font-weight:500; color:var(--paper-dim);}
+  .rail-count{ font-family:'JetBrains Mono',monospace; font-size:9.5px; color:var(--muted);}
+  .rail-btn.interested.active .rail-icon{ background:var(--amber); border-color:var(--amber); box-shadow:0 0 0 6px var(--amber-soft);}
+  .rail-btn.interested.active .rail-icon svg{ stroke:#111;}
+  .rail-btn.interested.pulse .rail-icon{ animation:lantern-pulse .7s ease-out; }
+  .rail-btn.notinterested.active .rail-icon{ background:var(--brick); border-color:var(--brick); box-shadow:0 0 0 6px var(--brick-soft);}
+  .rail-btn.notinterested.active .rail-icon svg{ stroke:var(--paper);}
+  @keyframes lantern-pulse{ 0%{box-shadow:0 0 0 0 var(--amber-soft);} 60%{box-shadow:0 0 0 14px transparent;} 100%{box-shadow:0 0 0 6px var(--amber-soft);} }
+  @media (prefers-reduced-motion: reduce){ .rail-btn.interested.pulse .rail-icon{ animation:none; } }
+
+  .progress-rail{ position:absolute; top:58px; bottom:96px; right:5px; width:3px; z-index:16; display:flex; flex-direction:column; gap:5px; align-items:center;}
+  .progress-dot{ flex:1; width:3px; border-radius:3px; background:#ffffff26; min-height:6px; transition:background .25s ease;}
+  .progress-dot.done{ background:var(--amber); }
+
+  /* ---------- Search ---------- */
+  #screen-search{ flex:1; }
+  .search-top{ padding:14px 16px 10px; display:flex; align-items:center; gap:10px; border-bottom:1px solid var(--line);}
+  .search-bar{ flex:1; display:flex; align-items:center; gap:8px; background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:10px 12px;}
+  .search-bar input{ flex:1; background:none; border:none; outline:none; color:var(--paper); font-size:13.5px;}
+  .search-bar svg{ width:16px; height:16px; color:var(--muted); flex-shrink:0;}
+  .search-body{ flex:1; overflow-y:auto; padding:14px 16px 90px; }
+  .history-row{ display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;}
+  .history-row h4{ font-size:12px; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:.4px;}
+  .clear-all{ background:none; border:none; color:var(--jade); font-size:11.5px; cursor:pointer;}
+  .chip-wrap{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:22px;}
+  .chip{ display:flex; align-items:center; gap:6px; background:var(--surface); border:1px solid var(--line); border-radius:999px; padding:7px 12px; font-size:12px; color:var(--paper-dim);}
+  .chip button{ background:none; border:none; color:var(--muted); cursor:pointer; font-size:12px; line-height:1;}
+  .grid-title{ font-size:12px; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:.4px; margin-bottom:10px;}
+  .thumb-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px;}
+  .thumb{ aspect-ratio:9/16; border-radius:8px; position:relative; overflow:hidden; cursor:pointer; display:flex; align-items:flex-end; padding:6px; background:linear-gradient(160deg,#1c1c1f,#08090b);}
+  .thumb span{ font-size:9.5px; color:var(--paper-dim); font-weight:600; background:#00000090; padding:2px 5px; border-radius:5px;}
+  .empty-state{ display:none; flex-direction:column; align-items:center; justify-content:center; gap:8px; padding:60px 20px; text-align:center; color:var(--muted); font-size:13px;}
+  .empty-state.show{ display:flex; }
+
+  /* ---------- Account ---------- */
+  #screen-account .acc-body{ flex:1; overflow-y:auto; padding:22px 18px 90px; }
+  .acc-header{ display:flex; align-items:center; gap:14px; margin-bottom:24px;}
+  .acc-avatar{ width:58px; height:58px; border-radius:50%; background:linear-gradient(135deg, var(--jade), var(--amber)); display:flex; align-items:center; justify-content:center; font-family:'Sora',sans-serif; font-weight:800; font-size:20px; color:#08090b;}
+  .acc-name{ font-family:'Sora',sans-serif; font-weight:700; font-size:16.5px;}
+  .acc-username{ font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--muted);}
+  .tester-badge{ display:inline-block; margin-top:4px; font-size:9.5px; background:var(--amber-soft); color:var(--amber); padding:2px 8px; border-radius:999px; font-weight:700; letter-spacing:.3px;}
+  .section-label{ font-size:11.5px; color:var(--muted); font-weight:700; text-transform:uppercase; letter-spacing:.5px; margin:20px 0 10px;}
+  .menu-item{ display:flex; align-items:center; justify-content:space-between; padding:13px 4px; border-bottom:1px solid var(--line); cursor:pointer;}
+  .menu-item .label-group{ display:flex; flex-direction:column; gap:2px;}
+  .menu-item .label{ font-size:13.5px; font-weight:500;}
+  .menu-item .desc{ font-size:11px; color:var(--muted);}
+  .toggle{ width:42px; height:24px; border-radius:999px; background:var(--surface2); border:1px solid var(--line); position:relative; cursor:pointer; flex-shrink:0;}
+  .toggle::after{ content:''; position:absolute; top:2px; left:2px; width:18px; height:18px; border-radius:50%; background:var(--muted); transition:transform .18s ease, background .18s ease;}
+  .toggle.on{ background:var(--amber-soft); border-color:var(--amber);}
+  .toggle.on::after{ transform:translateX(18px); background:var(--amber);}
+  .segmented{ display:flex; background:var(--surface); border:1px solid var(--line); border-radius:999px; padding:3px; gap:3px;}
+  .segmented button{ flex:1; border:none; background:none; padding:7px 0; border-radius:999px; font-size:12px; font-weight:600; color:var(--muted); cursor:pointer;}
+  .segmented button.active{ background:var(--amber); color:#141416;}
+  .history-mini{ display:flex; flex-direction:column; gap:10px; margin-top:10px; max-height:0; overflow:hidden; transition:max-height .25s ease;}
+  .history-mini.open{ max-height:400px; }
+  .history-mini-item{ display:flex; align-items:center; gap:10px; font-size:12px; color:var(--paper-dim); background:var(--surface); border-radius:10px; padding:9px 10px;}
+  .history-mini-item .dot{ width:5px; height:5px; border-radius:50%; background:var(--jade); flex-shrink:0;}
+  .logout-btn{ width:100%; margin-top:26px; background:none; border:1px solid var(--brick); color:var(--brick); border-radius:12px; padding:12px; font-size:13px; font-weight:600; cursor:pointer;}
+
+  /* ---------- Log Center ---------- */
+  #screen-log .log-body{ flex:1; overflow-y:auto; padding:16px 18px 30px;}
+  .log-head{ display:flex; align-items:center; gap:10px; padding:16px 18px 8px;}
+  .log-head .back{ background:none; border:none; color:var(--paper); font-size:20px; cursor:pointer;}
+  .log-item{ background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin-bottom:10px;}
+  .log-item .lt{ font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--muted); margin-bottom:4px;}
+  .log-item .ld{ font-size:12.5px; color:var(--paper-dim);}
+  .log-tag{ display:inline-block; font-size:9px; font-weight:700; padding:2px 7px; border-radius:999px; margin-right:6px;}
+  .log-tag.warn{ background:var(--amber-soft); color:var(--amber);}
+  .log-tag.err{ background:var(--brick-soft); color:var(--brick);}
+  .report-form{ background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:18px;}
+  .report-form textarea{ width:100%; background:var(--surface2); border:1px solid var(--line); border-radius:10px; color:var(--paper); font-family:inherit; font-size:12.5px; padding:10px; min-height:70px; outline:none; resize:none;}
+  .sim-row{ display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;}
+  .sim-btn{ font-size:11px; background:var(--surface2); border:1px solid var(--line); color:var(--paper-dim); border-radius:999px; padding:7px 12px; cursor:pointer;}
+
+  /* ---------- Comment sheet ---------- */
+  .comment-sheet{ position:absolute; left:0; right:0; bottom:0; z-index:60; max-width:480px; margin:0 auto; background:var(--surface); border-radius:18px 18px 0 0; max-height:62%; display:flex; flex-direction:column; transform:translateY(100%); transition:transform .28s cubic-bezier(.2,.8,.2,1); box-shadow:0 -8px 30px #00000080;}
+  .comment-sheet.open{ transform:translateY(0); }
+  .sheet-handle{ width:36px; height:4px; border-radius:3px; background:var(--line); margin:10px auto 4px;}
+  .sheet-header{ display:flex; align-items:center; justify-content:space-between; padding:6px 18px 12px; border-bottom:1px solid var(--line);}
+  .sheet-header h3{ font-size:14px; font-weight:700;}
+  .sheet-header .note{ font-size:10.5px; color:var(--muted); margin-top:2px;}
+  .close-sheet{ background:none; border:none; color:var(--muted); font-size:20px; cursor:pointer;}
+  .comment-list{ overflow-y:auto; padding:10px 18px 18px; display:flex; flex-direction:column; gap:16px;}
+  .comment-item{ display:flex; gap:10px;}
+  .comment-avatar{ width:28px; height:28px; border-radius:50%; flex-shrink:0; background:var(--surface2); display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700;}
+  .comment-author{ font-size:12.5px; font-weight:600; color:var(--paper-dim);}
+  .comment-text{ font-size:13px; line-height:1.4; margin-top:2px;}
+  .react-btn{ display:flex; align-items:center; gap:4px; background:none; border:none; color:var(--muted); font-size:11px; cursor:pointer; margin-top:6px; font-family:'JetBrains Mono',monospace;}
+  .react-btn svg{ width:14px; height:14px;}
+  .react-btn.active{ color:var(--amber);}
+  .react-btn.active svg{ fill:var(--amber); stroke:var(--amber);}
+  .sheet-backdrop{ position:absolute; inset:0; background:#00000080; z-index:55; opacity:0; pointer-events:none; transition:opacity .25s ease;}
+  .sheet-backdrop.open{ opacity:1; pointer-events:auto;}
+
+  .toast{ position:absolute; left:50%; bottom:100px; transform:translateX(-50%); background:#1c1c1eee; padding:9px 16px; border-radius:999px; font-size:11.5px; color:var(--paper-dim); z-index:80; opacity:0; pointer-events:none; transition:opacity .3s ease; white-space:nowrap; max-width:88%; text-align:center; border:1px solid var(--line);}
+  .toast.show{ opacity:1;}
+  .toast.err{ color:var(--brick); border-color:var(--brick);}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- LANDING -->
+  <section id="screen-landing" class="screen">
+    <div class="wordmark"><span class="lantern-dot"></span>YaoLao</div>
+    <div class="tagline">Video pendek, tanpa distraksi berlebih.</div>
+    <button class="btn-ghost-small" data-go="home" data-tester="1">Continue as YaoLao Tester</button>
+    <div class="landing-actions">
+      <button class="btn btn-primary" data-go="login">Masuk</button>
+      <button class="btn btn-outline" data-go="register">Daftar</button>
+    </div>
+  </section>
+
+  <!-- LOGIN -->
+  <section id="screen-login" class="screen form-screen">
+    <button class="back" data-go="landing">←</button>
+    <h2>Masuk ke YaoLao</h2>
+    <div class="sub">Gunakan email & password akun YaoLao kamu.</div>
+    <div class="form-fields">
+      <div class="field"><label>Email</label>
+        <div class="input-wrap"><input type="email" id="loginEmail" placeholder="nama@email.com"></div>
+      </div>
+      <div class="field"><label>Password</label>
+        <div class="input-wrap">
+          <input type="password" id="loginPass" placeholder="••••••••">
+          <button class="eye-toggle" data-eye="loginPass">Lihat</button>
+        </div>
+        <a class="forgot-link" data-go="forgot">Lupa Password?</a>
+      </div>
+    </div>
+    <button class="btn btn-primary" id="loginSubmitBtn">Masuk</button>
+    <div class="switch-line" style="text-align:center;">Belum punya akun? <a data-go="register">Daftar</a></div>
+  </section>
+
+  <!-- REGISTER -->
+  <section id="screen-register" class="screen form-screen">
+    <button class="back" data-go="landing">←</button>
+    <h2>Buat Akun YaoLao</h2>
+    <div class="sub">Cukup email & password — username dibuatkan otomatis, bisa diganti nanti.</div>
+    <div class="form-fields">
+      <div class="username-hint" id="usernameHint">Username akan dibuatkan otomatis oleh server saat mendaftar.</div>
+      <div class="field"><label>Email</label>
+        <div class="input-wrap"><input type="email" id="regEmail" placeholder="nama@email.com"></div>
+      </div>
+      <div class="field"><label>Password</label>
+        <div class="input-wrap"><input type="password" id="regPass" placeholder="••••••••"><button class="eye-toggle" data-eye="regPass">Lihat</button></div>
+      </div>
+      <div class="field"><label>Konfirmasi Password</label>
+        <div class="input-wrap"><input type="password" id="regPass2" placeholder="••••••••"><button class="eye-toggle" data-eye="regPass2">Lihat</button></div>
+      </div>
+      <label class="checkbox-row"><input type="checkbox" id="tosCheck"> Saya menyetujui Syarat & Ketentuan serta Kebijakan Privasi YaoLao.</label>
+    </div>
+    <button class="btn btn-primary" id="registerSubmitBtn">Daftar</button>
+    <div class="switch-line" style="text-align:center;">Sudah punya akun? <a data-go="login">Masuk</a></div>
+  </section>
+
+  <!-- FORGOT PASSWORD -->
+  <section id="screen-forgot" class="screen form-screen">
+    <button class="back" data-go="login">←</button>
+    <h2>Lupa Password</h2>
+    <div class="sub">Masukkan email — tautan reset akan dikirim (demo, tidak benar-benar terkirim).</div>
+    <div class="form-fields">
+      <div class="field"><label>Email</label><div class="input-wrap"><input type="email" placeholder="nama@email.com"></div></div>
+    </div>
+    <button class="btn btn-primary" id="sendResetBtn">Kirim Tautan Reset</button>
+  </section>
+
+  <!-- HOME -->
+  <section id="screen-home" class="screen active">
+    <div class="feed-wrap">
+      <div class="topbar">
+        <div class="wordmark" style="font-size:18px;"><span class="lantern-dot"></span>YaoLao</div>
+        <button class="icon-btn" id="muteBtn">🔇</button>
+      </div>
+      <div class="progress-rail" id="progressRail"></div>
+      <div class="feed" id="feedHome"></div>
+    </div>
+    <nav class="bottomnav">
+      <button class="nav-btn" data-go="account">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#8a8d93" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>Akun
+      </button>
+      <button class="nav-btn" data-go="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#8a8d93" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>Cari
+      </button>
+      <button class="nav-btn active" data-go="home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#ffb238" stroke-width="2"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Home
+      </button>
+    </nav>
+  </section>
+
+  <!-- SEARCH RESULT FEED (reuses feed styling) -->
+  <section id="screen-searchfeed" class="screen">
+    <div class="feed-wrap">
+      <div class="topbar">
+        <button class="icon-btn" data-go="search">←</button>
+        <div class="wordmark" style="font-size:14px;">Hasil Pencarian</div>
+        <button class="icon-btn" id="muteBtn2">🔇</button>
+      </div>
+      <div class="progress-rail" id="progressRail2"></div>
+      <div class="feed" id="feedSearch"></div>
+    </div>
+  </section>
+
+  <!-- SEARCH -->
+  <section id="screen-search" class="screen">
+    <div class="search-top">
+      <div class="search-bar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" id="searchInput" placeholder="Cari video, channel, topik...">
+      </div>
+    </div>
+    <div class="search-body">
+      <div id="historyBlock">
+        <div class="history-row"><h4>Riwayat Pencarian</h4><button class="clear-all" id="clearHistory">Hapus semua</button></div>
+        <div class="chip-wrap" id="historyChips"></div>
+      </div>
+      <div class="grid-title">Hasil</div>
+      <div class="thumb-grid" id="resultGrid"></div>
+      <div class="empty-state" id="emptyState">
+        <div style="font-size:26px;">🔎</div>
+        <div>Video tidak ditemukan.<br>Coba kata kunci lain.</div>
+      </div>
+    </div>
+    <nav class="bottomnav">
+      <button class="nav-btn" data-go="account">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#8a8d93" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>Akun
+      </button>
+      <button class="nav-btn active" data-go="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#ffb238" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>Cari
+      </button>
+      <button class="nav-btn" data-go="home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#8a8d93" stroke-width="2"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Home
+      </button>
+    </nav>
+  </section>
+
+  <!-- ACCOUNT -->
+  <section id="screen-account" class="screen">
+    <div class="acc-body">
+      <div class="acc-header">
+        <div class="acc-avatar" id="accAvatarInit">Z</div>
+        <div>
+          <div class="acc-name" id="accName">Zeppelin</div>
+          <div class="acc-username" id="accUsername">@zeppelin</div>
+          <span class="tester-badge hidden" id="testerBadge">YAOLAO TESTER</span>
+        </div>
+      </div>
+
+      <div class="section-label">Settings</div>
+      <div class="menu-item">
+        <div class="label-group"><span class="label">Dark Mode</span><span class="desc">Tampilan gelap di seluruh app</span></div>
+        <div class="toggle on" id="toggleDark"></div>
+      </div>
+      <div class="menu-item" id="watchHistoryToggle">
+        <div class="label-group"><span class="label">Watch History</span><span class="desc" id="whDesc">4 video ditonton</span></div>
+        <span style="color:var(--muted); font-size:16px;">⌄</span>
+      </div>
+      <div class="history-mini" id="watchHistoryList">
+        <div class="history-mini-item"><span class="dot"></span>jawed — Video pertama di YouTube</div>
+        <div class="history-mini-item"><span class="dot"></span>officialpsy — Lagu yang bikin dunia joget</div>
+        <div class="history-mini-item"><span class="dot"></span>luisfonsivevo — Lagu paling diputar</div>
+        <div class="history-mini-item"><span class="dot"></span>queenofficial — Penampilan legendaris</div>
+      </div>
+      <div class="menu-item">
+        <div class="label-group"><span class="label">Incognito Mode</span><span class="desc">Riwayat tak disimpan, status disembunyikan</span></div>
+        <div class="toggle" id="toggleIncognito"></div>
+      </div>
+      <div class="menu-item">
+        <div class="label-group"><span class="label">Offline Mode</span><span class="desc">Eksperimental — mungkin terbatas</span></div>
+        <div class="toggle" id="toggleOffline"></div>
+      </div>
+
+      <div class="section-label">Accessibility</div>
+      <div class="menu-item" style="border-bottom:none; flex-direction:column; align-items:stretch; gap:10px;">
+        <div class="label-group"><span class="label">Region Konten</span><span class="desc">Global tetap mengecualikan Shorts India</span></div>
+        <div class="segmented">
+          <button class="active" data-region="ID">Indonesia</button>
+          <button data-region="GLOBAL">Global</button>
+        </div>
+      </div>
+      <div class="menu-item" data-go="log">
+        <div class="label-group"><span class="label">Log Center</span><span class="desc">Riwayat log & lapor bug (demo)</span></div>
+        <span style="color:var(--muted); font-size:16px;">›</span>
+      </div>
+
+      <button class="logout-btn" id="logoutBtn" data-go="landing">Keluar Akun</button>
+    </div>
+    <nav class="bottomnav">
+      <button class="nav-btn active" data-go="account">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#ffb238" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>Akun
+      </button>
+      <button class="nav-btn" data-go="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#8a8d93" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>Cari
+      </button>
+      <button class="nav-btn" data-go="home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#8a8d93" stroke-width="2"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Home
+      </button>
+    </nav>
+  </section>
+
+  <!-- LOG CENTER -->
+  <section id="screen-log" class="screen">
+    <div class="log-head"><button class="back" data-go="account">←</button><h3>Log Center</h3></div>
+    <div class="log-body">
+      <div class="report-form">
+        <div class="section-label" style="margin-top:0;">Sambungkan Backend Akun</div>
+        <div style="color:var(--muted); font-size:11px; margin-bottom:10px; line-height:1.5;">Isi setelah backend (folder yaolao-backend) sudah di-deploy (lihat README-nya).</div>
+        <input type="text" id="backendUrlInput" placeholder="https://yaolao-backend-xxxx.up.railway.app" style="width:100%;background:var(--surface2);border:1px solid var(--line);border-radius:10px;color:var(--paper);font-size:12.5px;padding:10px;outline:none;margin-bottom:10px;">
+        <button class="btn btn-primary" id="applyBackendUrl" style="width:100%;">Terapkan Backend URL</button>
+      </div>
+      <div class="report-form">
+        <div class="section-label" style="margin-top:0;">Sambungkan YouTube API</div>
+        <div style="color:var(--muted); font-size:11px; margin-bottom:10px; line-height:1.5;">Key hanya tersimpan di memori browser selama halaman ini terbuka — tidak dikirim ke mana pun, tidak tersimpan permanen, hilang saat halaman ditutup/refresh.</div>
+        <input type="password" id="apiKeyInput" placeholder="Tempel API Key YouTube di sini" style="width:100%;background:var(--surface2);border:1px solid var(--line);border-radius:10px;color:var(--paper);font-size:12.5px;padding:10px;outline:none;margin-bottom:10px;">
+        <button class="btn btn-primary" id="applyApiKey" style="width:100%;">Terapkan Key & Muat Video</button>
+      </div>
+      <div class="report-form">
+        <div class="section-label" style="margin-top:0;">Laporkan Kesalahan</div>
+        <textarea id="reportText" placeholder="Ceritakan kesalahan yang kamu alami..."></textarea>
+        <button class="btn btn-primary" style="margin-top:10px; width:100%;" id="submitReport">Kirim Laporan Bug</button>
+      </div>
+      <div class="section-label" style="margin-top:0;">Log Kamu</div>
+      <div class="log-item"><div class="lt"><span class="log-tag warn">INFO</span>08:42</div><div class="ld">Sesi login berhasil (YaoLao Account).</div></div>
+      <div class="log-item"><div class="lt"><span class="log-tag warn">INFO</span>08:44</div><div class="ld">Region diatur ke Indonesia.</div></div>
+      <div class="log-item" id="dynamicLogSlot"></div>
+
+      <div class="section-label">Alat Simulasi (Demo)</div>
+      <div class="sim-row">
+        <button class="sim-btn" id="simVideoError">Simulasikan Video Error</button>
+        <button class="sim-btn" id="simOffline">Simulasikan Mode Offline</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Comment sheet (overlays home/searchfeed) -->
+  <div class="sheet-backdrop" id="sheetBackdrop"></div>
+  <div class="comment-sheet" id="commentSheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <div><h3>Komentar</h3><div class="note">Contoh tampilan dari YouTube · reaksi tidak terkirim ke YouTube</div></div>
+      <button class="close-sheet" id="closeSheet">✕</button>
+    </div>
+    <div class="comment-list" id="commentList"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- Easter egg: batas scroll -->
+  <div id="scrollLimitOverlay" style="position:absolute; inset:0; z-index:90; background:#050506f2; display:none; flex-direction:column; align-items:center; justify-content:center; gap:16px; text-align:center; padding:0 36px;">
+    <div style="font-size:40px;">🌙</div>
+    <h2 style="font-family:'Sora',sans-serif; font-size:19px;">Yuk tidur!</h2>
+    <p style="color:var(--muted); font-size:13px; line-height:1.6;">Kamu sudah melewati batas scroll yang sudah ditetapkan!</p>
+    <button class="btn btn-primary" id="scrollLimitContinue" style="max-width:220px;">Lanjut Nonton Saja</button>
+  </div>
+</div>
+
+<script>
+// ============ CONFIG ============
+// Isi YOUTUBE_API_KEY di sini LANGSUNG DI FILE INI (buka file di editor kamu),
+// JANGAN pernah tempel API key lewat chat — riwayat chat bisa tersimpan dan
+// key jadi tidak aman. Kalau kolom ini masih kosong, app tetap jalan pakai
+// video placeholder seperti demo ini.
+const CONFIG = {
+  YOUTUBE_API_KEY: "", // <-- isi sendiri di sini, jangan di chat
+  DEFAULT_QUERY: "shorts",
+  CHANNEL_IDS: [], // opsional: isi channel ID untuk sumber tambahan selain keyword
+  BACKEND_URL: "", // <-- isi setelah backend (folder yaolao-backend) di-deploy, contoh: https://yaolao-backend-production.up.railway.app
+  SCROLL_LIMIT: 150, // easter egg: jumlah video di-scroll sebelum muncul pengingat istirahat
+};
+let authToken = null; // token sesi login — hanya di memori, hilang saat halaman ditutup
+
+// ============ YouTube Data API integration (aktif kalau YOUTUBE_API_KEY diisi) ============
+const ytCache = {}; // cache in-memory per sesi — hemat kuota, tidak dipanggil ulang untuk query yang sama
+let currentRegion = 'ID';
+
+async function ytFetch(endpoint, params){
+  const q = new URLSearchParams({ ...params, key: CONFIG.YOUTUBE_API_KEY });
+  const url = `https://www.googleapis.com/youtube/v3/${endpoint}?${q}`;
+  const res = await fetch(url);
+  if(!res.ok) throw new Error('YouTube API error ' + res.status);
+  return res.json();
+}
+
+// Heuristik sederhana untuk exclude konten India — tidak 100% akurat (YouTube API
+// tidak punya filter "kecualikan negara X"), cek aksara Devanagari + kata kunci umum.
+function looksIndian(snippet){
+  const text = ((snippet.title||'') + ' ' + (snippet.description||'')).toLowerCase();
+  if(/[\u0900-\u097F]/.test(text)) return true; // aksara Devanagari (Hindi/Marathi dll)
+  const hints = ['bollywood','hindi song','tamil','telugu','punjabi','bhojpuri','desi'];
+  return hints.some(h=> text.includes(h));
+}
+
+async function fetchShorts(query, region, pageToken){
+  const cacheKey = `${query}|${region}|${pageToken||''}`;
+  if(ytCache[cacheKey]) return ytCache[cacheKey];
+  const params = { part:'snippet', type:'video', videoDuration:'short', maxResults:'9', q:query };
+  if(region === 'ID') params.relevanceLanguage = 'id';
+  if(pageToken) params.pageToken = pageToken;
+  const data = await ytFetch('search', params);
+  const items = data.items
+    .filter(it=> !looksIndian(it.snippet))
+    .map(it=> ({
+      videoId: it.id.videoId,
+      channel: it.snippet.channelTitle,
+      initials: (it.snippet.channelTitle||'??').slice(0,2).toUpperCase(),
+      caption: it.snippet.title,
+      views: '',
+      comments: null, // dimuat lazy saat sheet komentar dibuka
+    }));
+  const result = { items, nextPageToken: data.nextPageToken || null };
+  ytCache[cacheKey] = result;
+  return result;
+}
+
+async function fetchComments(videoId){
+  const cacheKey = 'c:'+videoId;
+  if(ytCache[cacheKey]) return ytCache[cacheKey];
+  try{
+    const data = await ytFetch('commentThreads', { part:'snippet', videoId, maxResults:'12', order:'relevance', textFormat:'plainText' });
+    const items = data.items.map(it=>{
+      const c = it.snippet.topLevelComment.snippet;
+      return { a:c.authorDisplayName, t:c.textDisplay, l:c.likeCount };
+    });
+    ytCache[cacheKey] = items;
+    return items;
+  }catch(e){ return []; }
+}
+
+let homeNextPageToken = null;
+let homeLoadingMore = false;
+let scrollCount = 0;
+let scrollLimitShown = false;
+
+async function loadHomeFeedLive(){
+  if(!CONFIG.YOUTUBE_API_KEY) return; // tetap pakai placeholder VIDEOS
+  try{
+    const { items, nextPageToken } = await fetchShorts(CONFIG.DEFAULT_QUERY, currentRegion);
+    if(items.length === 0){ showToast('Video tidak ditemukan untuk region ini'); return; }
+    homeNextPageToken = nextPageToken;
+    renderFeed('feedHome','progressRail', items, true);
+  }catch(e){
+    console.error(e);
+    const slide = document.querySelector('#feedHome .slide[data-index="0"]');
+    if(slide) slide.classList.add('video-error');
+    showToast('Gagal memuat feed dari YouTube', true);
+  }
+}
+
+async function loadMoreHomeFeed(){
+  if(homeLoadingMore || !CONFIG.YOUTUBE_API_KEY || !homeNextPageToken) return;
+  homeLoadingMore = true;
+  try{
+    const { items, nextPageToken } = await fetchShorts(CONFIG.DEFAULT_QUERY, currentRegion, homeNextPageToken);
+    homeNextPageToken = nextPageToken;
+    if(items.length) appendSlides('feedHome','progressRail', items);
+  }catch(e){ console.error(e); }
+  homeLoadingMore = false;
+}
+
+async function liveSearch(query){
+  if(!CONFIG.YOUTUBE_API_KEY || !query){ return null; } // null = pakai fallback mock/local filter
+  try{
+    const { items } = await fetchShorts(query, currentRegion);
+    return items;
+  }catch(e){ return []; }
+}
+
+// ============ DATA (contoh, bukan hasil API — placeholder video/thumbnail) ============
+const VIDEOS = [
+  { channel:'jawed', initials:'JW', caption:'Video pertama di YouTube. Klasik yang wajib ada di demo manapun.', views:'312jt tayangan',
+    comments:[{a:'skyler.m', t:'Awal dari segalanya 🐘', l:214},{a:'ren_23', t:'Selalu muncul di rekomendasi', l:98}]},
+  { channel:'officialpsy', initials:'PS', caption:'Lagu yang bikin seluruh dunia joget bareng.', views:'5,2jt tayangan',
+    comments:[{a:'huda.k', t:'Beat-nya gak pernah basi', l:301},{a:'maria_v', t:'Koreo paling ikonik sejagat', l:187}]},
+  { channel:'luisfonsivevo', initials:'LF', caption:'Salah satu lagu paling diputar sepanjang masa.', views:'8,4jt tayangan',
+    comments:[{a:'nadia.s', t:'Nostalgia banget dengerin ini lagi', l:142}]},
+  { channel:'queenofficial', initials:'QN', caption:'Cuplikan penampilan legendaris yang selalu bikin merinding.', views:'1,9jt tayangan',
+    comments:[{a:'oscar.t', t:'Panggung paling epik sepanjang sejarah musik', l:410},{a:'ines_r', t:'Merinding tiap nonton ulang', l:233}]},
+];
+const SEARCH_VIDEOS = [
+  { channel:'lofi.girl', initials:'LG', caption:'Suasana belajar santai — playlist favorit banyak orang.', views:'820rb tayangan',
+    comments:[{a:'kirana', t:'Teman begadang terbaik', l:55}]},
+  { channel:'nasa', initials:'NA', caption:'Cuplikan luar angkasa yang bikin merinding.', views:'2,1jt tayangan',
+    comments:[{a:'fajar.w', t:'Alam semesta emang gila luasnya', l:120}]},
+  { channel:'natgeo', initials:'NG', caption:'Momen liar dari alam bebas, singkat tapi memukau.', views:'640rb tayangan',
+    comments:[{a:'sinta_p', t:'Sinematografinya juara', l:88}]},
+];
+
+let players = {}; // not used without API, kept for future wiring
+let currentHomeIndex = 0;
+let simOffline = false;
+let currentHomeVideos = VIDEOS;
+let currentSearchVideos = SEARCH_VIDEOS;
+
+// ============ Router ============
+function go(name){
+  document.querySelectorAll('.screen').forEach(s=> s.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b=>{
+    b.classList.toggle('active', b.dataset.go === name);
+    const svg = b.querySelector('svg');
+    if(svg) svg.setAttribute('stroke', b.dataset.go===name ? '#ffb238' : '#8a8d93');
+  });
+  if(name==='account') updateTesterBadge();
+}
+document.addEventListener('click', (e)=>{
+  const navEl = e.target.closest('[data-go]');
+  if(navEl){
+    if(navEl.dataset.tester) isTester = true;
+    if(navEl.id === 'logoutBtn'){ authToken = null; currentUser = null; isTester = false; }
+    go(navEl.dataset.go);
+  }
+});
+
+let isTester = false;
+let currentUser = null; // { id, email, username } — diisi setelah login/daftar berhasil lewat backend
+function updateTesterBadge(){
+  document.getElementById('testerBadge').classList.toggle('hidden', !isTester);
+  const nameEl = document.getElementById('accName');
+  const userEl = document.getElementById('accUsername');
+  const avatarEl = document.getElementById('accAvatarInit');
+  if(currentUser){
+    nameEl.textContent = currentUser.username;
+    userEl.textContent = '@'+currentUser.username;
+    avatarEl.textContent = currentUser.username.slice(0,1).toUpperCase();
+  } else if(isTester){
+    nameEl.textContent = 'YaoLao Tester';
+    userEl.textContent = '@tester-guest';
+    avatarEl.textContent = 'T';
+  } else {
+    nameEl.textContent = 'Belum masuk';
+    userEl.textContent = 'Silakan Masuk / Daftar';
+    avatarEl.textContent = '?';
+  }
+}
+
+// ============ Auth: sambung ke backend (CONFIG.BACKEND_URL) ============
+async function apiCall(path, method, body){
+  const res = await fetch(CONFIG.BACKEND_URL + path, {
+    method,
+    headers: {
+      'Content-Type':'application/json',
+      ...(authToken ? {'Authorization':'Bearer '+authToken} : {})
+    },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  const data = await res.json().catch(()=>({}));
+  if(!res.ok) throw new Error(data.error || 'Ups. Terjadi kesalahan.');
+  return data;
+}
+
+document.getElementById('registerSubmitBtn').addEventListener('click', async ()=>{
+  const email = document.getElementById('regEmail').value.trim();
+  const pass = document.getElementById('regPass').value;
+  const pass2 = document.getElementById('regPass2').value;
+  const tos = document.getElementById('tosCheck').checked;
+  if(!email || !pass){ showToast('Isi email & password dulu', true); return; }
+  if(pass !== pass2){ showToast('Konfirmasi password tidak cocok', true); return; }
+  if(pass.length < 8){ showToast('Password minimal 8 karakter', true); return; }
+  if(!tos){ showToast('Setujui Syarat & Ketentuan dulu', true); return; }
+
+  if(!CONFIG.BACKEND_URL){
+    showToast('Backend belum di-deploy — mode simulasi', true);
+    isTester = false; currentUser = { username: 'user'+Math.floor(100000+Math.random()*900000), email };
+    go('home'); return;
+  }
+  try{
+    const data = await apiCall('/api/register','POST',{email, password:pass});
+    authToken = data.token; currentUser = data.user; isTester = false;
+    showToast('Akun dibuat, selamat datang!');
+    go('home');
+  }catch(e){ showToast(e.message, true); }
+});
+
+document.getElementById('loginSubmitBtn').addEventListener('click', async ()=>{
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass = document.getElementById('loginPass').value;
+  if(!email || !pass){ showToast('Isi email & password dulu', true); return; }
+
+  if(!CONFIG.BACKEND_URL){
+    showToast('Backend belum di-deploy — mode simulasi', true);
+    isTester = false; currentUser = { username:'user'+Math.floor(100000+Math.random()*900000), email };
+    go('home'); return;
+  }
+  try{
+    const data = await apiCall('/api/login','POST',{email, password:pass});
+    authToken = data.token; currentUser = data.user; isTester = false;
+    showToast('Berhasil masuk');
+    go('home');
+  }catch(e){ showToast(e.message, true); }
+});
+
+// ============ Eye toggles ============
+document.querySelectorAll('[data-eye]').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const inp = document.getElementById(btn.dataset.eye);
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+    btn.textContent = inp.type === 'password' ? 'Lihat' : 'Sembunyikan';
+  });
+});
+document.getElementById('sendResetBtn').addEventListener('click', ()=>{
+  showToast('Tautan reset dikirim (demo)');
+});
+
+// ============ Build a feed into a container ============
+const ytPlayers = {}; // mountId -> YT.Player
+let ytApiReady = false;
+const pendingPlayerMounts = [];
+
+const ytTag = document.createElement('script');
+ytTag.src = "https://www.youtube.com/iframe_api";
+document.head.appendChild(ytTag);
+window.onYouTubeIframeAPIReady = function(){
+  ytApiReady = true;
+  pendingPlayerMounts.splice(0).forEach(m=> mountPlayer(m.mountId, m.videoId));
+};
+
+function mountPlayer(mountId, videoId){
+  if(!ytApiReady){ pendingPlayerMounts.push({mountId, videoId}); return; }
+  if(!document.getElementById(mountId)) return;
+  ytPlayers[mountId] = new YT.Player(mountId, {
+    videoId,
+    width: '100%',
+    height: '100%',
+    playerVars:{ autoplay:0, controls:0, loop:1, playlist:videoId, playsinline:1, rel:0, modestbranding:1, mute:1 },
+    events:{
+      onReady:(e)=>{
+        const iframe = e.target.getIframe();
+        if(iframe){
+          iframe.style.position='absolute';
+          iframe.style.top='50%'; iframe.style.left='50%';
+          iframe.style.width='100%'; iframe.style.height='100%';
+          iframe.style.minHeight='100vh'; iframe.style.minWidth='177.77vh';
+          iframe.style.transform='translate(-50%,-50%)';
+          iframe.style.border='0'; iframe.style.pointerEvents='none';
+        }
+      }
+    }
+  });
+}
+
+function buildSlideEl(v, i, containerId){
+  const hueA = (i*47)%360, hueB = (i*47+40)%360;
+  const mountId = `ytmount-${containerId}-${i}`;
+  const slide = document.createElement('div');
+  slide.className = 'slide';
+  slide.dataset.index = i;
+  const mediaHtml = v.videoId
+    ? `<div id="${mountId}" class="video-placeholder" style="--ph-bg:linear-gradient(160deg,hsl(${hueA} 30% 14%),hsl(${hueB} 25% 8%));"></div>`
+    : `<div class="video-placeholder" style="--ph-bg:linear-gradient(160deg,hsl(${hueA} 30% 14%),hsl(${hueB} 25% 8%));">
+         <div class="play-ring"><svg viewBox="0 0 24 24" fill="none" stroke="#f6f1e7" stroke-width="2"><path d="M8 5v14l11-7z"/></svg></div>
+         <div class="ph-text">Pratinjau video nonaktif — API Key YouTube belum dipasang</div>
+       </div>`;
+  slide.innerHTML = `
+    ${mediaHtml}
+    <div class="scrim"></div>
+    <div class="not-interested-overlay">
+      <p>Ditandai "Tidak Tertarik" — konten serupa akan dikurangi</p>
+      <button class="undo-btn" data-undo="${i}" data-container="${containerId}">Batalkan</button>
+    </div>
+    <div class="error-card">
+      <h4>Ups. Terjadi kesalahan.</h4>
+      <button class="report-btn" data-reporterr="${i}">Laporkan Kesalahan ke YaoLao Support</button>
+    </div>
+    <div class="meta">
+      <div class="channel-row"><div class="avatar">${v.initials}</div><div class="channel-name">@${v.channel}</div></div>
+      <div class="caption">${v.caption}</div>
+      <div class="views">${v.views}</div>
+    </div>
+    <div class="rail">
+      <button class="rail-btn interested" data-action="interested" data-index="${i}" data-container="${containerId}">
+        <span class="rail-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#f6f1e7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 13.5c1 1.3 2.4 2 4 2s3-.7 4-2"/><circle cx="9" cy="10" r="0.8" fill="#f6f1e7"/><circle cx="15" cy="10" r="0.8" fill="#f6f1e7"/></svg></span>
+        <span class="rail-label">Interested</span><span class="rail-count">0</span>
+      </button>
+      <button class="rail-btn notinterested" data-action="notinterested" data-index="${i}" data-container="${containerId}">
+        <span class="rail-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#f6f1e7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 8.5 15.5 15.5"/></svg></span>
+        <span class="rail-label">Not Interested</span>
+      </button>
+      <button class="rail-btn" data-action="comments" data-index="${i}" data-set="${containerId==='feedHome'?'main':'search'}">
+        <span class="rail-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#f6f1e7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span>
+        <span class="rail-label">Komentar</span><span class="rail-count">${v.comments ? v.comments.length : '···'}</span>
+      </button>
+      <button class="rail-btn" data-action="share">
+        <span class="rail-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#f6f1e7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v14"/></svg></span>
+        <span class="rail-label">Bagikan</span>
+      </button>
+    </div>
+  `;
+  return slide;
+}
+
+const feedObservers = {}; // containerId -> IntersectionObserver
+
+function makeFeedObserver(containerId, railId){
+  const rail = document.getElementById(railId);
+  return new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      const idx = parseInt(entry.target.dataset.index);
+      const videos = containerId==='feedHome' ? currentHomeVideos : currentSearchVideos;
+      const mountId = `ytmount-${containerId}-${idx}`;
+      const player = ytPlayers[mountId];
+      if(entry.isIntersecting && entry.intersectionRatio > 0.6){
+        rail.querySelectorAll('.progress-dot').forEach(d=> d.classList.toggle('done', parseInt(d.dataset.dot) <= idx));
+        if(player && player.playVideo) player.playVideo();
+        if(containerId==='feedHome'){
+          if(idx !== currentHomeIndex){
+            currentHomeIndex = idx;
+            handleScrollProgress(idx, videos.length);
+          }
+        }
+      } else if(player && player.pauseVideo){
+        player.pauseVideo();
+      }
+    });
+  }, { threshold:[0,0.6,1] });
+}
+
+function handleScrollProgress(idx, total){
+  scrollCount++;
+  // dekati ujung feed yang sudah dimuat -> ambil batch berikutnya (infinite scroll)
+  if(idx >= total - 3) loadMoreHomeFeed();
+  if(!scrollLimitShown && scrollCount >= CONFIG.SCROLL_LIMIT){
+    scrollLimitShown = true;
+    const overlay = document.getElementById('scrollLimitOverlay');
+    overlay.style.display = 'flex';
+    Object.values(ytPlayers).forEach(p=>{ if(p && p.pauseVideo) p.pauseVideo(); });
+  }
+}
+document.getElementById('scrollLimitContinue').addEventListener('click', ()=>{
+  document.getElementById('scrollLimitOverlay').style.display = 'none';
+  scrollCount = 0; // reset hitungan biar gak muncul terus tiap video abis itu
+});
+
+function renderFeed(containerId, railId, videos){
+  if(containerId==='feedHome') currentHomeVideos = videos;
+  if(containerId==='feedSearch') currentSearchVideos = videos;
+  const container = document.getElementById(containerId);
+  const rail = document.getElementById(railId);
+  container.innerHTML = ''; rail.innerHTML = '';
+  videos.forEach((v,i)=>{
+    const slide = buildSlideEl(v, i, containerId);
+    container.appendChild(slide);
+    const mountId = `ytmount-${containerId}-${i}`;
+    if(v.videoId) mountPlayer(mountId, v.videoId);
+    const dot = document.createElement('div');
+    dot.className = 'progress-dot'; dot.dataset.dot = i;
+    rail.appendChild(dot);
+  });
+
+  feedObservers[containerId] = makeFeedObserver(containerId, railId);
+  container.querySelectorAll('.slide').forEach(s=> feedObservers[containerId].observe(s));
+  if(rail.firstChild) rail.firstChild.classList.add('done');
+}
+
+function appendSlides(containerId, railId, newVideos){
+  const container = document.getElementById(containerId);
+  const rail = document.getElementById(railId);
+  const targetArr = containerId==='feedHome' ? currentHomeVideos : currentSearchVideos;
+  const startIndex = targetArr.length;
+  targetArr.push(...newVideos);
+  newVideos.forEach((v, j)=>{
+    const i = startIndex + j;
+    const slide = buildSlideEl(v, i, containerId);
+    container.appendChild(slide);
+    const mountId = `ytmount-${containerId}-${i}`;
+    if(v.videoId) mountPlayer(mountId, v.videoId);
+    const dot = document.createElement('div');
+    dot.className = 'progress-dot'; dot.dataset.dot = i;
+    rail.appendChild(dot);
+    if(feedObservers[containerId]) feedObservers[containerId].observe(slide);
+  });
+}
+
+renderFeed('feedHome','progressRail', VIDEOS);
+renderFeed('feedSearch','progressRail2', SEARCH_VIDEOS);
+loadHomeFeedLive(); // otomatis ganti placeholder dengan video asli kalau API key sudah diisi
+
+// ============ Feed interactions (delegated globally) ============
+document.addEventListener('click', (e)=>{
+  const btn = e.target.closest('[data-action]');
+  if(btn){
+    const action = btn.dataset.action, idx = btn.dataset.index, cont = btn.dataset.container;
+    if(action==='interested'){
+      const active = btn.classList.toggle('active');
+      const countEl = btn.querySelector('.rail-count');
+      countEl.textContent = Math.max(parseInt(countEl.textContent)+(active?1:-1),0);
+      if(active){ btn.classList.add('pulse'); setTimeout(()=>btn.classList.remove('pulse'),700); showToast('Ditandai Interested'); }
+      const slide = document.querySelector(`#${cont} .slide[data-index="${idx}"]`);
+      if(active) slide.classList.remove('not-interested');
+    }
+    if(action==='notinterested'){
+      document.querySelector(`#${cont} .slide[data-index="${idx}"]`).classList.add('not-interested');
+      showToast('Ditandai Not Interested');
+    }
+    if(action==='comments'){
+      openComments(btn.dataset.set==='main' ? currentHomeVideos[idx] : currentSearchVideos[idx]);
+    }
+    if(action==='share'){ showToast('Tautan disalin (contoh)'); }
+  }
+  const undo = e.target.closest('[data-undo]');
+  if(undo){
+    document.querySelector(`#${undo.dataset.container} .slide[data-index="${undo.dataset.undo}"]`).classList.remove('not-interested');
+  }
+  const reportErr = e.target.closest('[data-reporterr]');
+  if(reportErr){
+    showToast('Laporan dikirim ke YaoLao Support');
+  }
+  // tapping a placeholder video area while "offline" simulation is active
+  const ph = e.target.closest('.video-placeholder');
+  if(ph && simOffline){
+    showToast('Ups. Token Error!*', true);
+  }
+});
+
+// ============ Comment sheet ============
+const sheet = document.getElementById('commentSheet');
+const backdrop = document.getElementById('sheetBackdrop');
+const commentList = document.getElementById('commentList');
+function renderCommentList(list){
+  commentList.innerHTML = list.map((c,ci)=>`
+    <div class="comment-item">
+      <div class="comment-avatar">${c.a.slice(0,2).toUpperCase()}</div>
+      <div class="comment-body">
+        <div class="comment-author">${c.a}</div>
+        <div class="comment-text">${c.t}</div>
+        <button class="react-btn" data-react="${ci}" data-base="${c.l}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg>
+          <span>${c.l}</span>
+        </button>
+      </div>
+    </div>`).join('');
+}
+async function openComments(v){
+  sheet.classList.add('open'); backdrop.classList.add('open');
+  if(v.comments){ renderCommentList(v.comments); return; }
+  if(v.videoId && CONFIG.YOUTUBE_API_KEY){
+    commentList.innerHTML = `<div style="color:var(--muted); font-size:12.5px; text-align:center; padding:20px 0;">Memuat komentar...</div>`;
+    const live = await fetchComments(v.videoId);
+    renderCommentList(live.length ? live : [{a:'YaoLao', t:'Belum ada komentar untuk video ini.', l:0}]);
+  } else {
+    renderCommentList([{a:'YaoLao', t:'Komentar tidak tersedia untuk video contoh ini.', l:0}]);
+  }
+}
+document.getElementById('closeSheet').addEventListener('click', ()=>{ sheet.classList.remove('open'); backdrop.classList.remove('open'); });
+backdrop.addEventListener('click', ()=>{ sheet.classList.remove('open'); backdrop.classList.remove('open'); });
+commentList.addEventListener('click', (e)=>{
+  const b = e.target.closest('[data-react]'); if(!b) return;
+  const active = b.classList.toggle('active');
+  const base = parseInt(b.dataset.base);
+  b.querySelector('span').textContent = base + (active?1:0);
+});
+
+// ============ Mute buttons (visual only, no live video yet) ============
+['muteBtn','muteBtn2'].forEach(id=>{
+  const el = document.getElementById(id);
+  if(!el) return;
+  let muted = true;
+  el.addEventListener('click', ()=>{ muted=!muted; el.textContent = muted?'🔇':'🔊'; showToast(muted?'Suara dimatikan':'Suara dinyalakan'); });
+});
+
+// ============ Toast ============
+let toastTimer;
+function showToast(msg, isErr){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.toggle('err', !!isErr); t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=> t.classList.remove('show'), 1800);
+}
+
+// ============ Search page ============
+const historyState = ['kucing lucu','musik santai','review hp terbaru'];
+function renderHistory(){
+  const wrap = document.getElementById('historyChips');
+  const block = document.getElementById('historyBlock');
+  if(document.getElementById('toggleIncognito').classList.contains('on')){
+    block.style.display = 'none'; return;
+  }
+  block.style.display = '';
+  wrap.innerHTML = historyState.map((h,i)=>`<div class="chip">${h}<button data-rmhist="${i}">✕</button></div>`).join('');
+}
+renderHistory();
+document.getElementById('historyChips').addEventListener('click', (e)=>{
+  const b = e.target.closest('[data-rmhist]'); if(!b) return;
+  historyState.splice(parseInt(b.dataset.rmhist),1); renderHistory();
+});
+document.getElementById('clearHistory').addEventListener('click', ()=>{ historyState.length=0; renderHistory(); });
+
+let currentResultList = SEARCH_VIDEOS;
+function renderResultGrid(list){
+  currentResultList = list;
+  const grid = document.getElementById('resultGrid');
+  const empty = document.getElementById('emptyState');
+  if(list.length===0){ grid.innerHTML=''; empty.classList.add('show'); return; }
+  empty.classList.remove('show');
+  grid.innerHTML = list.map((v,i)=>{
+    const hueA=(i*61)%360;
+    return `<div class="thumb" style="background:linear-gradient(160deg,hsl(${hueA} 30% 16%),hsl(${hueA+30} 25% 8%));" data-openresult="${i}"><span>@${v.channel}</span></div>`;
+  }).join('');
+}
+renderResultGrid(SEARCH_VIDEOS);
+document.getElementById('resultGrid').addEventListener('click', (e)=>{
+  const t = e.target.closest('[data-openresult]'); if(!t) return;
+  renderFeed('feedSearch','progressRail2', currentResultList);
+  go('searchfeed');
+});
+
+let searchDebounce;
+document.getElementById('searchInput').addEventListener('input', (e)=>{
+  const raw = e.target.value.trim();
+  const q = raw.toLowerCase();
+  clearTimeout(searchDebounce);
+  if(q.length===0){ renderResultGrid(SEARCH_VIDEOS); return; }
+  searchDebounce = setTimeout(async ()=>{
+    const live = await liveSearch(raw); // null kalau key belum diisi -> pakai data contoh
+    if(live === null){
+      const filtered = SEARCH_VIDEOS.filter(v=> v.channel.toLowerCase().includes(q) || v.caption.toLowerCase().includes(q));
+      renderResultGrid(filtered);
+    } else {
+      renderResultGrid(live);
+    }
+  }, 400);
+});
+
+// ============ Account: toggles ============
+function bindToggle(id, onChange){
+  const el = document.getElementById(id);
+  el.addEventListener('click', ()=>{
+    el.classList.toggle('on');
+    if(onChange) onChange(el.classList.contains('on'));
+  });
+}
+bindToggle('toggleDark', (on)=>{ showToast('YaoLao selalu dalam Dark Mode'); if(!on) document.getElementById('toggleDark').classList.add('on'); });
+bindToggle('toggleIncognito', (on)=>{ showToast(on?'Incognito Mode aktif':'Incognito Mode nonaktif'); renderHistory(); });
+bindToggle('toggleOffline', (on)=>{ showToast(on?'Offline Mode aktif (eksperimental)':'Offline Mode nonaktif'); });
+
+document.getElementById('watchHistoryToggle').addEventListener('click', ()=>{
+  document.getElementById('watchHistoryList').classList.toggle('open');
+});
+document.querySelectorAll('[data-region]').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    document.querySelectorAll('[data-region]').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    showToast('Region: '+(b.dataset.region==='ID'?'Indonesia':'Global (tetap tanpa Shorts India)'));
+  });
+});
+
+// ============ Log Center simulation buttons ============
+document.getElementById('simVideoError').addEventListener('click', ()=>{
+  const activeFeed = document.getElementById('screen-home').classList.contains('active') ? 'feedHome' : 'feedSearch';
+  const slide = document.querySelector(`#${activeFeed} .slide[data-index="${currentHomeIndex}"]`) || document.querySelector(`#${activeFeed} .slide`);
+  if(slide) slide.classList.add('video-error');
+  const slot = document.getElementById('dynamicLogSlot');
+  slot.innerHTML = `<div class="lt"><span class="log-tag err">ERROR</span>baru saja</div><div class="ld">Simulasi: video gagal dimuat (video error state).</div>`;
+  showToast('Error video disimulasikan — cek Home');
+});
+document.getElementById('simOffline').addEventListener('click', ()=>{
+  simOffline = !simOffline;
+  showToast(simOffline ? 'Mode offline disimulasikan — coba tap video' : 'Simulasi offline dimatikan');
+});
+document.getElementById('applyBackendUrl').addEventListener('click', ()=>{
+  let val = document.getElementById('backendUrlInput').value.trim();
+  if(!val){ showToast('Isi dulu URL backend-nya', true); return; }
+  if(val.endsWith('/')) val = val.slice(0,-1);
+  CONFIG.BACKEND_URL = val;
+  showToast('Backend URL diterapkan');
+});
+document.getElementById('applyApiKey').addEventListener('click', ()=>{
+  const val = document.getElementById('apiKeyInput').value.trim();
+  if(!val){ showToast('Isi dulu key-nya', true); return; }
+  CONFIG.YOUTUBE_API_KEY = val;
+  document.getElementById('apiKeyInput').value = '';
+  showToast('Key diterapkan — memuat video...');
+  loadHomeFeedLive();
+});
+document.getElementById('submitReport').addEventListener('click', ()=>{
+  const txt = document.getElementById('reportText').value.trim();
+  if(!txt){ showToast('Tulis dulu laporannya', true); return; }
+  document.getElementById('reportText').value='';
+  showToast('Laporan bug terkirim ke YaoLao Support');
+});
+</script>
+</body>
+</html>
